@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flaky Network Summary</title>
+  <style>
+    :root {
+      --bg: #f3efe7;
+      --card: #fffaf2;
+      --text: #1d2329;
+      --muted: #5c6670;
+      --accent: #8b3f2b;
+      --line: rgba(29, 35, 41, 0.12);
+    }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+      margin: 2rem auto;
+      max-width: 900px;
+      padding: 0 1rem;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(139, 63, 43, 0.08), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(32, 89, 104, 0.08), transparent 30%),
+        var(--bg);
+    }
+    h1, h2 {
+      color: var(--accent);
+      font-family: Arial, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    p {
+      color: var(--muted);
+    }
+    code {
+      background: rgba(139, 63, 43, 0.09);
+      padding: 0.1rem 0.3rem;
+      border-radius: 999px;
+      color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.1rem 1.35rem;
+      margin: 1rem 0;
+      box-shadow: 0 8px 30px rgba(29, 35, 41, 0.06);
+    }
+  </style>
+</head>
+<body>
+  <h1>Flaky Network Design Summary</h1>
+
+  <div class="card">
+    <h2>System Overview</h2>
+    <p>The solution uses two C++ programs on localhost UDP ports. The sender reads the harness stream on port <code>47010</code>, forwards each frame to the relay on <code>47001</code>, and emits one XOR parity packet for every pair of consecutive frames. The receiver listens on <code>47002</code> and forwards any usable frame immediately to the harness player on <code>47020</code>.</p>
+  </div>
+
+  <div class="card">
+    <h2>Wire Format</h2>
+    <p>Student-to-student packets reuse the harness-sized 164-byte frame layout. The first 4 bytes are a big-endian tag: normal data frames keep the original sequence number, while parity frames set the high bit and carry the XOR of the pair payloads. Harness-facing packets always keep the required 4-byte big-endian sequence number plus the 160-byte payload.</p>
+  </div>
+
+  <div class="card">
+    <h2>Recovery Strategy</h2>
+    <p>Immediate forwarding handles the common case. Pair parity recovers one lost frame per pair when exactly one of the two frames is missing. This keeps bandwidth at roughly <code>1.54x</code> on the supplied profiles, which is comfortably below the <code>2.0x</code> limit and avoids the latency cost of retransmission.</p>
+  </div>
+
+  <div class="card">
+    <h2>Chosen Grading Delay</h2>
+    <p>The tested grading delay is <strong>100 ms</strong>. It validated on both profile A and profile B, while 90 ms failed on profile B.</p>
+  </div>
+</body>
+</html>
